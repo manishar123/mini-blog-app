@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mini Blog Application</title>
+
+  <!-- Markdown Parser -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 30px;
+    }
+    h1 {
+      font-size: 32px;
+      margin-bottom: 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: auto;
+    }
+    .form-box, .post {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin-top: 20px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #aaa;
+      margin-top: 10px;
+    }
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+    .add-btn { background: #28a745; color: white; }
+    .delete-btn { background: #dc3545; color: white; }
+    .edit-btn { background: #ffc107; color: black; }
+    .save-btn { background: #007bff; color: white; }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>Mini Blog Application</h1>
+
+  <!-- Create Post -->
+  <div class="form-box">
+    <h2>Create New Post</h2>
+    <input id="titleInput" placeholder="Post Title">
+    <textarea id="contentInput" placeholder="Write Markdown content here"></textarea>
+    <button class="add-btn" onclick="addPost()">Add Post</button>
+  </div>
+
+  <div id="blog-container"></div>
+
+</div>
+
+<script>
+  // ---------------------------
+  // VERSION 1 — Hardcoded Posts
+  // ---------------------------
+  let posts = [
+    {
+      id: 1,
+      title: "Welcome to My Blog",
+      content: "# Hello World\nThis is **my first post** written in Markdown!"
+    },
+    {
+      id: 2,
+      title: "Markdown Tips",
+      content: "## Useful Tips:\n- Use **bold**\n- Use *italic*\n- Use lists"
+    }
+  ];
+
+  // ---------------------------
+  // VERSION 2 — Add a Post
+  // ---------------------------
+  function addPost() {
+    const title = document.getElementById("titleInput").value.trim();
+    const content = document.getElementById("contentInput").value.trim();
+
+    if (!title || !content) {
+      alert("Please fill in both fields.");
+      return;
+    }
+
+    const newPost = {
+      id: Date.now(),
+      title,
+      content
+    };
+
+    posts.push(newPost);
+
+    document.getElementById("titleInput").value = "";
+    document.getElementById("contentInput").value = "";
+
+    loadPosts();
+  }
+
+  // ---------------------------
+  // VERSION 3 — Edit a Post
+  // ---------------------------
+  function editPost(id) {
+    const post = posts.find(p => p.id === id);
+    const newTitle = prompt("Edit Title:", post.title);
+    const newContent = prompt("Edit Content (Markdown):", post.content);
+
+    if (newTitle && newContent) {
+      post.title = newTitle;
+      post.content = newContent;
+      loadPosts();
+    }
+  }
+
+  // ---------------------------
+  // DELETE Post
+  // ---------------------------
+  function deletePost(id) {
+    posts = posts.filter(post => post.id !== id);
+    loadPosts();
+  }
+
+  // ---------------------------
+  // DISPLAY Posts
+  // ---------------------------
+  function loadPosts() {
+    const container = document.getElementById("blog-container");
+    container.innerHTML = "";
+
+    posts.forEach(post => {
+      const div = document.createElement("div");
+      div.className = "post";
+
+      div.innerHTML = `
+        <h2>${post.title}</h2>
+        <div>${marked.parse(post.content)}</div>
+        <button class="edit-btn" onclick="editPost(${post.id})">Edit</button>
+        <button class="delete-btn" onclick="deletePost(${post.id})">Delete</button>
+      `;
+
+      container.appendChild(div);
+    });
+  }
+
+  // Load initial posts
+  loadPosts();
+
+</script>
+
+</body>
+</html>
